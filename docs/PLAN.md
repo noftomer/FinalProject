@@ -54,7 +54,9 @@ so a negative result is still a valid finding.
 - CLI with `train` and `predict`, and Windows `.bat` launchers.
 - Evaluation on a held-out test period against baselines, plus plots and saved metrics.
 
-**Out of scope for the MVP** (future work): multiple stocks at once, news data, and a trading strategy.
+**Out of scope for the MVP** (future work): modelling multiple stocks at once and **cross-stock correlation**
+(the *broad* market is already an input, via the SPY return and VIX features; what is left out is correlation with
+individual related stocks or a sector factor), news data, and a trading strategy.
 
 ## 5. Measurable success criteria
 
