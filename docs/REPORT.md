@@ -19,9 +19,29 @@ suggests. We confirmed it with a statistical test.
 ## 2. What we did
 
 - **Data:** daily prices and volume from Yahoo Finance (`yfinance`), cached as CSV in `data/`.
-- **Features (18, all from past data):** 15 stock features (returns, volume change, RSI, MACD, several volatility
-  measures, high-low range, distance from moving averages, overnight gap, day of week) and 3 market features (SPY
-  return, VIX level and change).
+- **Features (18, all from past data):** 15 stock features and 3 market features, each standardized with
+  training-set statistics only. They were chosen to describe four things the next move might depend on: recent
+  **direction** (returns, momentum), recent **turbulence** (several volatility measures), **position** relative to
+  trend, and the **wider market**. Each feature and why it is included:
+
+  | Feature | What it measures | Why it is useful |
+  |---|---|---|
+  | `log_ret` | daily log return `ln(Cₜ/Cₜ₋₁)` | the core signal: recent direction and size of moves |
+  | `abs_ret` | size of the daily move, ignoring sign | a simple volatility proxy; volatility clusters in time |
+  | `vol_chg` | change in log trading volume | volume spikes often mark unusual, more volatile days |
+  | `rsi` | RSI(14), 0–1 | momentum / overbought–oversold state |
+  | `macd_hist` | MACD histogram, divided by price | trend-change momentum, made comparable across price levels |
+  | `volatility_10` | std of log returns over 10 days | short-term realized volatility |
+  | `log_vol_22` | log realized volatility over 22 days (~1 month) | slower volatility level; stabilized by the log |
+  | `log_parkinson` | log **Parkinson** volatility from the day's High/Low | a daily volatility estimate from the intraday *range*. It uses the whole day's swing, not just the close, so it is statistically more efficient than a close-to-close estimate |
+  | `hl_range` | **intraday high-low range** `(High − Low)/Close` | how wide the day traded; a direct, simple measure of that day's uncertainty |
+  | `sma_gap_10/20/50` | gap of price from its 10/20/50-day moving average | position relative to short-, medium- and long-term trend |
+  | `open_gap` | overnight gap `ln(Openₜ/Cₜ₋₁)` | reaction to news that arrived while the market was closed |
+  | `dow_sin`, `dow_cos` | day of week, cyclically encoded | captures any weekly seasonality without a false Mon<Fri ordering |
+  | `spy_ret` | S&P 500 (SPY) log return | the broad market's move — the stock's main common factor |
+  | `vix_level` | log of the VIX index | the market's expected volatility ("fear gauge") |
+  | `vix_chg` | daily change in log VIX | shifts in market-wide risk appetite |
+
 - **Targets:** next-day log return, and log of 5-day volatility.
 - **Split:** 40-day windows, split by time 70/15/15 (train/validation/test). Scaler fitted on train only.
 - **Model:** LSTM, 1 layer, 32 hidden units, dropout 0.2. Small, because there are only about 3,000 noisy samples.
