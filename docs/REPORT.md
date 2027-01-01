@@ -75,6 +75,15 @@ Source: `outputs/AAPL_lstm_vol/results.json` and `outputs/AAPL_lstm/results.json
 | ALWAYS_UP | 0.017624 | 0.011913 | 55.0 |
 
 Direction right on 342 of 622 days. Always "up" gives 55.0%. Binomial test p = 0.52.
+
+**How the direction test works.** Raw directional accuracy is misleading, because the classes are not balanced: over
+the test period 55.0% of days are up. A trivial rule that *always* predicts "up" is therefore already right 55.0% of
+the time, with no skill at all. So we do not compare the model to 50%; we compare it to the **majority class** (the
+rate of the more common direction, here "up"). We then run a **one-sided binomial test**: out of `n = 622` non-zero
+days the model was right `hits = 342` times, and the test asks how likely it is to get at least 342 hits purely by
+guessing the majority direction on every day (success probability `p₀ = 0.550`). The result, `p = 0.52`, is far above
+0.05, so we **cannot** reject the null hypothesis — the model's direction calls are statistically indistinguishable
+from the always-"up" rule. We treat a direction result as real skill only if `p < 0.05`.
 <!-- RESULTS:END -->
 
 The model beats both baselines, but the gain is small. Volatility level is the same in training and test (-4.34 vs
