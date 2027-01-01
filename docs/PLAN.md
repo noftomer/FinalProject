@@ -96,8 +96,8 @@ correlation, directional accuracy with a binomial test.
 
 ## 7. Work plan
 
-| Stage | Output 
-|---|---|---|
+| Stage | Output |
+|---|---|
 | 1. Problem analysis and options | this document |
 | 2. Data collection and caching | `src/data.py` |
 | 3. Features and leakage-safe windows / split | `src/features.py`, `src/dataset.py`|
